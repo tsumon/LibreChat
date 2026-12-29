@@ -77,9 +77,20 @@ const publicLinks = createPublicLinks({
   env: process.env,
 });
 
+const chatArtifacts = createChatArtifacts({
+  db,
+  check,
+  filter,
+  isBanned,
+  getAppConfig,
+  env: process.env,
+  rules: createSharedLinkRules({ mongoose }),
+});
+
 const artifactService = createArtifactService({
   hasCapability,
   links: publicLinks,
+  chats: chatArtifacts,
   db,
   store,
   logger,
@@ -153,16 +164,6 @@ const liveHandlers = createLiveHandlers({
   usageKey: process.env.CREDS_KEY,
   recordItemUsage: db.recordItemUsage,
   recordAuditEntry: db.recordAuditEntry,
-});
-
-const chatArtifacts = createChatArtifacts({
-  db,
-  check,
-  filter,
-  isBanned,
-  getAppConfig,
-  env: process.env,
-  rules: createSharedLinkRules({ mongoose }),
 });
 
 const chatArtifactHandlers = createChatArtifactHandlers({ views, logger, chats: chatArtifacts });
