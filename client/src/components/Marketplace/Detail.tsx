@@ -172,9 +172,9 @@ function Body({ detail }: { detail: TListingDetail }) {
   const { section, one } = KINDS[listing.kind];
   const Icon = SectionIcons[section];
   const connecting = installed && status.data?.state === 'needs_auth';
-  const installable = offered && !installed && !status.isError;
-  const updatable = offered && !status.isError && status.data?.updateAvailable === true;
   const { may } = useMayCreate();
+  const installable = (!agentId || may(listing.kind)) && offered && !installed && !status.isError;
+  const updatable = offered && !status.isError && status.data?.updateAvailable === true;
   const denied =
     (installable || updatable) && !status.isLoading
       ? lacking(may, listing.kind, status.data?.requirements)
@@ -224,7 +224,7 @@ function Body({ detail }: { detail: TListingDetail }) {
                   <Chip tone="success">{localize('com_marketplace_installed')}</Chip>
                 )}
                 {recordState != null && <Chip tone="warning">{localize(recordState)}</Chip>}
-                <span className="text-text-secondary text-xs">{facts.join(' · ')}</span>
+                <span className="text-text-secondary text-xs">{facts.join(', ')}</span>
               </div>
             </div>
           </div>
@@ -234,25 +234,6 @@ function Body({ detail }: { detail: TListingDetail }) {
               agentId && updatable && 'max-sm:gap-x-1',
             )}
           >
-            {agentId && <StartChat agentId={agentId} />}
-            {updatable && (
-              <Button
-                variant={agentId ? 'outline' : 'submit'}
-                disabled={denied.length > 0}
-                onClick={() => open('update')}
-              >
-                {localize('com_marketplace_update')}
-              </Button>
-            )}
-            {installable && (
-              <Button
-                variant={agentId ? 'outline' : 'default'}
-                disabled={version == null || status.isLoading || denied.length > 0}
-                onClick={() => open('install')}
-              >
-                {localize('com_marketplace_install')}
-              </Button>
-            )}
             {recorded && (
               <Button variant="outline" onClick={() => open('uninstall')}>
                 {localize('com_marketplace_uninstall')}
@@ -298,6 +279,25 @@ function Body({ detail }: { detail: TListingDetail }) {
                 moderator={moderator}
               />
             )}
+            {updatable && (
+              <Button
+                variant={agentId ? 'outline' : 'submit'}
+                disabled={denied.length > 0}
+                onClick={() => open('update')}
+              >
+                {localize('com_marketplace_update')}
+              </Button>
+            )}
+            {installable && (
+              <Button
+                variant={agentId ? 'outline' : 'default'}
+                disabled={version == null || status.isLoading || denied.length > 0}
+                onClick={() => open('install')}
+              >
+                {localize('com_marketplace_install')}
+              </Button>
+            )}
+            {agentId && <StartChat agentId={agentId} />}
           </div>
         </div>
         <Denied kinds={denied} />
