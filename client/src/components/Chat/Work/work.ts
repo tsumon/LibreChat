@@ -64,7 +64,7 @@ export type Command = {
   failed: boolean;
   recovered?: boolean;
   /** The call as it was stored, for the chat's own command row. */
-  call: Pick<FullToolCall, 'args' | 'output'> & PartMetadata;
+  call: Pick<FullToolCall, 'args' | 'output' | 'stepId' | 'backgroundTask'> & PartMetadata;
 };
 
 export type Work = {
